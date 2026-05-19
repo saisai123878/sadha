@@ -1,3 +1,6 @@
+import fs from "fs";
+import path from "path";
+
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -6,9 +9,17 @@ const PORT = process.env.PORT || 8080;
 const AUTH_TOKEN = process.env.BROKER_TOKEN || 'BROKER_TOKEN_2026';
 const DATA_DIR = path.join(__dirname, 'data');
 
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
+
+
+
+
+
+const dir = path.join("/tmp", "data");
+
+if (!fs.existsSync(dir)) {
+  fs.mkdirSync(dir, { recursive: true });
 }
+
 
 let WebSocket;
 try {
