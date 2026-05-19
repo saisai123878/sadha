@@ -1,10 +1,12 @@
 {
-  "functions": {
-    "api/broker.js": {
-      "maxDuration": 10
-    }
+  "name": "ws-relay",
+  "version": "1.0.0",
+  "description": "WebSocket message relay",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
   },
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/api/broker.js" }
-  ]
+  "dependencies": {
+    "ws": "^8.16.0"
+  }
 }
