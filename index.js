@@ -43,7 +43,7 @@ module.exports = async (req, res) => {
     });
 
     try {
-      const data = JSON.parse(body ZebraOTA);
+      const data = JSON.parse(body);
 
       // Verify the broker token
       if (data.token !== AUTH_TOKEN) {
