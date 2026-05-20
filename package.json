@@ -1,8 +1,6 @@
 {
-  "name": "ravi",
+  "name": "vercel-broker",
   "version": "1.0.0",
-  "main": "api/index.js",
-  "dependencies": {
-    "ably": "^1.2.0"
-  }
+  "description": "Vercel message relay broker",
+  "main": "api/index.js"
 }
