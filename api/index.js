@@ -1,15 +1,6 @@
-// ============================================================
-// Vercel-compatible broker — uses Ably for WebSocket relay
-// Deploy as a serverless function on Vercel
-// ============================================================
-// Your background.js and server.js use the Ably SDK directly.
-// This endpoint provides token exchange / health check only.
-// ============================================================
-
 const Ably = require('ably');
 
 module.exports = async (req, res) => {
-  // CORS headers
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -34,7 +25,7 @@ module.exports = async (req, res) => {
     return;
   }
 
-  // Token exchange — clients POST here to get Ably credentials
+  // Token exchange
   if (req.url === '/api/token' && req.method === 'POST') {
     let body = '';
     await new Promise((resolve) => {
@@ -45,13 +36,11 @@ module.exports = async (req, res) => {
     try {
       const data = JSON.parse(body);
 
-      // Verify the broker token
       if (data.token !== AUTH_TOKEN) {
         res.status(403).json({ error: 'Invalid token' });
         return;
       }
 
-      // Return Ably connection details
       const role = data.role || 'implant';
       const clientId = `${role}_${Date.now()}`;
 
@@ -67,6 +56,5 @@ module.exports = async (req, res) => {
     return;
   }
 
-  // 404 for everything else
   res.status(404).json({ error: 'Not found' });
 };
