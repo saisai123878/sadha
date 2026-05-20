@@ -1,17 +1,14 @@
 // ============================================================
 // Vercel Message Relay Broker
-// No WebSocket, no Ably — uses HTTP polling
-// Deploy this to Vercel as api/index.js
+// Fixed: Larger payload support, better queue management
 // ============================================================
 
 const AUTH_TOKEN = process.env.BROKER_TOKEN || 'BROKER_TOKEN_2026';
 
-// In-memory message store
 let messages = [];
 let pending = { controller: [], implant: [] };
 
 module.exports = async (req, res) => {
-  // CORS headers
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -38,10 +35,8 @@ module.exports = async (req, res) => {
   // ---- POST /api/send — Send a message ----
   if (pathname === '/api/send' && req.method === 'POST') {
     let body = '';
-    await new Promise((resolve) => {
-      req.on('data', chunk => body += chunk);
-      req.on('end', resolve);
-    });
+    req.on('data', chunk => body += chunk);
+    await new Promise((resolve) => req.on('end', resolve));
 
     try {
       const data = JSON.parse(body);
@@ -72,10 +67,11 @@ module.exports = async (req, res) => {
         pending.controller.push(message);
       }
 
-      // Keep queues small
-      if (pending.controller.length > 100) pending.controller.shift();
-      if (pending.implant.length > 100) pending.implant.shift();
-      if (messages.length > 1000) messages.shift();
+      // Keep queues manageable — larger limit for chunks
+      const MAX_QUEUE = 10000;
+      if (pending.controller.length > MAX_QUEUE) pending.controller.shift();
+      if (pending.implant.length > MAX_QUEUE) pending.implant.shift();
+      if (messages.length > MAX_QUEUE) messages.shift();
 
       res.status(200).json({ status: 'ok', messageId: message.id });
     } catch (e) {
@@ -114,6 +110,5 @@ module.exports = async (req, res) => {
     return;
   }
 
-  // ---- 404 ----
   res.status(404).json({ error: 'Not found' });
 };
